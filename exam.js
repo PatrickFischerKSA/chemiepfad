@@ -5,7 +5,7 @@ const part=(title,targets,fields,prompt,criteria,solution,figure='')=>({title,ta
 const types=['Metallbindung','Ionenbindung','Elektronenpaarbindung','Kein gebundener Verband']
 const families=['Edelgase','Erdalkalimetalle','Halogene','Alkalimetalle']
 const blocks=['Actinoide','Hauptgruppen','Lanthanoide','Nebengruppen']
-const papers=[
+const originalPaper=[
 part('Ein unbekanntes Atom',[1,2,4,5,6],[
 field('Elementsymbol bei 15 Protonen','P'),
 field('Zahl der Valenzelektronen','5'),
@@ -72,9 +72,19 @@ field('Zahl aller S–S-Bindungen in einem S₈-Molekül','8')],
 ['P₄ als Tetraeder mit allen sechs Kanten gezeichnet','S₈ als geschlossenen Achterring gezeichnet und räumliche Kronenform genannt','Beide Bindungszahlen über Nachbarzahlen ohne Doppelzählung berechnet'],
 'Jedes der vier P-Atome ist dreibindig und mit allen drei anderen verbunden. Die sechs Kanten bilden einen Tetraeder. 4 × 3 ÷ 2 = 6. Jedes S ist zweibindig. Acht S bilden einen geschlossenen, räumlich gewellten Ring in Kronenform. 8 × 2 ÷ 2 = 8. Jede Bindung wurde an beiden Enden gezählt, daher die Division durch zwei. Die zweite Skizze zeigt die Aufsicht.','both')
 ]
-const key='chemieExamV1'
+const bank=createExamPool(originalPaper,field,types,families,blocks)
+const poolSize=bank.flat().length
+const key='chemieExamV1',historyKey=key+'History'
 let data, timer, storageOK=true
 try{data=JSON.parse(localStorage.getItem(key))}catch{storageOK=false}
+// Bestehende Prüfungen vor Einführung des Pools in Originalreihenfolge übernehmen.
+let previous=data?.selection
+if(data&&!previous){
+ previous={used:bank.map(()=>[0]),order:bank.map((_,i)=>i),attempt:1}
+ data.selection=previous
+}
+if(!previous)try{previous=JSON.parse(localStorage.getItem(historyKey))}catch{storageOK=false}
+let papers=data?selectedExam(bank,previous):originalPaper
 const esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const pts=v=>String(v).replace('.',',')
 const value=(i,j)=>data.answers[i+'-'+j]??''
@@ -97,7 +107,7 @@ document.body.classList.toggle('testing',locked)
 function open(){
 if(data){if(data.end)results();else render();return}
 show(`<div class="tag">Probeklausur · HS26</div><h2>Bereit für die Prüfung?</h2>
-<p>12 gemischte Aufgaben · ${max} Punkte · ${goalCount} Lernziele. Plane etwa fünf Minuten pro Aufgabe ein.</p>
+<p>Versuch ${(previous?.attempt||0)+1} · 12 aus ${poolSize} Aufgabenvarianten · ${max} Punkte · ${goalCount} Lernziele. Pro Themenbereich erhältst du eine Aufgabe. In diesem Browser werden erst alle zehn Varianten eines Bereichs genutzt, bevor eine wiederkehrt. Plane fünf Minuten pro Aufgabe ein.</p>
 <ul><li>Lege Papier, Stift, Farbstifte und Taschenrechner bereit. Das PSE kannst du oben öffnen.</li><li>Bearbeite die Aufgaben in beliebiger Reihenfolge. Schreibe Zahlen ohne Einheit und Formeln mit korrekter Gross- und Kleinschreibung.</li><li>Erst nach Abgabe siehst du die Musterlösungen. 25 Punkte werden automatisch bewertet. Für Texte und Zeichnungen vergibst du bis zu 35 Punkte mit dem Raster.</li></ul>
 <p>Der Countdown läuft auch bei geschlossenem Tab. Nach Ablauf wird der gespeicherte Stand beim nächsten Öffnen ausgewertet. Ohne Countdown gibst du selbst ab.</p>
 <div class="row examActions"><button class="primary" onclick="exam.begin(true)">60 Minuten starten</button><button class="opt" onclick="exam.begin(false)">Ohne Zeitlimit</button></div>`)
@@ -105,7 +115,9 @@ show(`<div class="tag">Probeklausur · HS26</div><h2>Bereit für die Prüfung?</
 function begin(timed){
 modal.close()
 const now=Date.now()
-data={start:now,limit:timed?now+3600000:0,i:0,answers:{},flags:{},grades:{}}
+previous=drawExam(bank,previous,shuffle)
+papers=selectedExam(bank,previous)
+data={selection:previous,start:now,limit:timed?now+3600000:0,i:0,answers:{},flags:{},grades:{}}
 saveExam();render()
 }
 function updateNav(){
@@ -151,6 +163,7 @@ clearInterval(timer);modal.close();saveExam();results()
 }
 function figure(k){
 if(!k)return ''
+if(typeof k==='object')return examDiagram(k)
 if(k==='both')return diagram('p4')+diagram('s8')
 if(k==='lewis')return '<pre>  •      ━              ━  \n• B •   │F •   He│     │Ar│\n         ━              ━  </pre>'
 return diagram(k)
@@ -178,7 +191,7 @@ if(node){node.closest('details').open=true;node.scrollIntoView({block:'center'})
 }
 function results(){
 clearInterval(timer);header(false)
-app.innerHTML=`<section class="panel exam"><div class="tag">Abgegeben · ${Math.ceil((data.end-data.start)/60000)} Min. ${data.limit&&data.end===data.limit?'· Zeit abgelaufen':''}</div>
+app.innerHTML=`<section class="panel exam"><div class="tag">Versuch ${data.selection.attempt} · Abgegeben · ${Math.ceil((data.end-data.start)/60000)} Min. ${data.limit&&data.end===data.limit?'· Zeit abgelaufen':''}</div>
 <h2>Auswertung und Lösungen</h2><div id="result"></div>
 <p>Vergleiche deine Antworten und Skizzen mit der Lösung. Wähle für jedes Kriterium 1 Punkt, wenn es vollständig erfüllt ist, sonst 0. Gleichwertige Formulierungen zählen. Fehlende Antworten erhalten 0 Punkte.</p>
 <div class="row examActions"><button id="pending" class="primary" onclick="exam.nextPending()">Zum offenen Kriterium ↓</button><button onclick="window.print()">Alle Lösungen drucken</button></div>
@@ -192,9 +205,14 @@ ${p.criteria.map((c,j)=>{const k=i+'-'+j;return `<fieldset class="criterion"><le
 recalc();goTop()
 }
 function reset(){
-show('<h2>Neuen Versuch vorbereiten?</h2>Die bisherige Prüfung und die Bewertung werden gelöscht. Der Lernpfad bleibt erhalten. Du erhältst dieselben Aufgaben.<div class="row examActions"><button onclick="modal.close()">Abbrechen</button><button class="primary" onclick="exam.clear()">Versuch löschen</button></div>')
+show('<h2>Neuen Versuch vorbereiten?</h2>Die bisherige Prüfung und die Bewertung werden gelöscht. Der Lernpfad bleibt erhalten. Du erhältst zwölf andere Aufgaben zu denselben Lernzielen.<div class="row examActions"><button onclick="modal.close()">Abbrechen</button><button class="primary" onclick="exam.clear()">Neu zusammenstellen</button></div>')
 }
-function clear(){data=null;try{localStorage.removeItem(key)}catch{}modal.close();home()}
+function clear(){
+ if(active())return
+ data=null
+ try{localStorage.setItem(historyKey,JSON.stringify(previous));localStorage.removeItem(key)}catch{storageOK=false}
+ modal.close();home();open()
+}
 window.addEventListener('beforeprint',()=>document.querySelectorAll('.solution').forEach(el=>{el.dataset.open=el.open;el.open=true}))
 window.addEventListener('afterprint',()=>document.querySelectorAll('.solution').forEach(el=>el.open=el.dataset.open==='true'))
 return {open,begin,put,jump,flag,confirmEnd,submit,grade,nextPending,reset,clear,active,

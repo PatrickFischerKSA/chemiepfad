@@ -49,6 +49,10 @@ Die Aufgaben orientieren sich an den bereitgestellten Lernzielen und den Skripte
 
 Die eigenständige Probeprüfung in exam.js umfasst zwölf Aufgaben zu allen 36 Lernzielen. 60 Minuten und 60 Punkte sind Übungswerte. Es gibt keine offizielle Notenskala. Jede Aufgabe zählt fünf Punkte. Für Skizzen wird Papier benötigt. Das PSE steht während der Prüfung ohne Zusatzinformationen bereit.
 
-Antworten und Markierungen werden lokal gespeichert. Der optionale Countdown läuft beim Neuladen und bei geschlossenem Tab weiter. Die Abgabe sperrt die Eingaben. Formeln, Zahlen und Zuordnungen werden automatisch korrigiert. Für offene Antworten wird jedes Kriterium mit 0 oder 1 Punkt selbst bewertet. Bis alle Kriterien bewertet sind, erscheint ein Zwischenstand. Die Lösungen können ausgedruckt werden. Ein neuer Versuch verwendet denselben Aufgabensatz.
+Antworten und Markierungen werden lokal gespeichert. Der optionale Countdown läuft beim Neuladen und bei geschlossenem Tab weiter. Die Abgabe sperrt die Eingaben. Formeln, Zahlen und Zuordnungen werden automatisch korrigiert. Für offene Antworten wird jedes Kriterium mit 0 oder 1 Punkt selbst bewertet. Bis alle Kriterien bewertet sind, erscheint ein Zwischenstand. Die Lösungen können ausgedruckt werden. Bei „Erneut antreten“ werden die Antworten des alten Versuchs gelöscht. Der Browser behält die Variantenauswahl für die nächste Ziehung.
+
+Der Pool in pool.js umfasst zwölf Themenbereiche mit jeweils zehn Varianten. Pro Bereich wird eine Aufgabe zufällig ohne Zurücklegen ausgewählt. Nach zehn Prüfungen beginnt ein neuer Zyklus. Die letzte Variante eines Bereichs kann dabei nicht direkt wiederkehren. Die Reihenfolge wird neu gemischt. Die zwölf Bereiche decken zusammen alle 36 Ziele ab. Fachbegriffe, Grundaufträge und einzelne Teilfragen können sich wiederholen. Die Auswahlhistorie gilt im selben Browser bei verfügbarem lokalem Speicher. Bereits gespeicherte Prüfungen vor Einführung des Pools gelten als erster Versuch.
 
 25 Punkte entfallen auf die automatische Auswertung, 35 auf das Kriterienraster. Die Simulation dient dem Selbsttraining. Aufgaben, Lösungen und Zeitmessung liegen im Browser. Es gibt keine serverseitige Prüfungsaufsicht.
+
+Mit `node tests/pool.cjs` lassen sich Aufgabenzahl, Zielabdeckung, Punkte und Wiederholungsschutz über 10 000 Ziehungen prüfen.
