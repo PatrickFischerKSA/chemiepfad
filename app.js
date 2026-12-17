@@ -41,11 +41,12 @@ function practice(u,j){
 modal.close();unit=u;queue=goals[u][j].slice(1);pos=0;mode='Lernziel '+refs[u]+' · '+(j+1);run()
 }
 function home(u=unit){
+if(exam.active())return exam.open()
 unit=u;stats()
 let next=route.find(i=>!complete(i))??-1,n=stages.filter((_,i)=>complete(i)).length
 app.innerHTML=`<section class="hero">${hill()}<div class="tag">Chemieprüfung · 22. Dezember 2026</div><h1>Vom Atom<br>zum Molekül</h1><button class="primary" onclick="start(${next<0?16:next})">${next<0?'Prüfungscheck wiederholen':state.done.length?'Weiter mit Etappe '+(numberOf(next)):'Erste Etappe starten'} &nbsp; →</button></section>
 <div class="bar"><b>${n} / ${route.length} Etappen</b><progress max="${route.length*3}" value="${state.done.length}"></progress><span>${state.done.length} / ${route.length*3} Aufgaben</span></div>
-<div class="goalbar"><button onclick="goalMenu()">Alle 36 Lernziele ansehen und üben →</button></div><div class="grid"><aside class="tabs">${modules.map((m,i)=>`<button class="${i===u?'active':''}" onclick="home(${i})"><span class="badge" style="--bg:${colors[i]}">${icons[i]}</span>${m}<span class="spacer"></span><small>${chapters[i].filter(complete).length}/${chapters[i].length}</small></button>`).join('')}</aside>
+<div class="goalbar"><button class="examLink" onclick="exam.open()">${exam.label()}</button><button onclick="goalMenu()">Alle 36 Lernziele ansehen und üben →</button></div><div class="grid"><aside class="tabs">${modules.map((m,i)=>`<button class="${i===u?'active':''}" onclick="home(${i})"><span class="badge" style="--bg:${colors[i]}">${icons[i]}</span>${m}<span class="spacer"></span><small>${chapters[i].filter(complete).length}/${chapters[i].length}</small></button>`).join('')}</aside>
 <section><div class="tag">${u===4?'Transfer':'Kapitel '+refs[u]} · ${['Orientieren','Modellieren','Unterscheiden','Konstruieren','Kombinieren'][u]}</div><h2>${modules[u]}</h2>
 ${chapters[u].map(i=>`<button class="step" onclick="start(${i})"><span class="badge" style="--bg:${colors[u]}">${complete(i)?'✓':String(numberOf(i)).padStart(2,0)}</span><span>${stages[i].name}<small>${stages[i].tasks.map(t=>t.type).join(' · ')}</small></span><span class="spacer"></span><small>${ids(i).filter(done).length}/3</small><span class="arrow">›</span></button>`).join('')}</section></div>
 <p class="note">Jede Etappe hat drei Aufgaben. Dein Fortschritt bleibt in diesem Browser.</p>`
@@ -62,6 +63,10 @@ rows.forEach((line,r)=>line.split(' ').forEach((s,c)=>{
 let z=[1,3,11,19,37,55,87,57,89][r]+c+(r>=5&&r<7&&c>2?14:0),x=r>6?c+3:r===0&&c?18:r<3&&c>1?c+11:c+1
 if(s!=='*')content+=`<button class="${r>6?'lower':x<3||x>12?'edge':''}" style="grid-area:${r+1}/${x}" onclick="${select?"answer='"+s+"';$('element').textContent=answer;modal.close()":"$('info').textContent='"+s+" · Ordnungszahl "+z+" · Periode "+(r>6?r-1:r+1)+(r>6?r===7?' · Lanthanoide':' · Actinoide':x<3||x>12?' · Hauptgruppe '+(x>12?x-10:x):' · Nebengruppe')+"'"}"><small>${z}</small>${s}</button>`
 }))
+if(exam.active()){
+show('<h2>Periodensystem</h2><div class="scroll"><div class="pse">'+content.replace(/onclick="[^"]*"/g,'tabindex="-1"').replace(/class="(edge|lower)"/g,'')+'</div></div>')
+return
+}
 show('<h2>Periodensystem</h2><p id="info">'+(select?q.q:'Tippe ein Element für seine Position an.')+'</p><div class="scroll"><div class="pse">'+content+'</div></div><small>Türkis · Hauptgruppen &nbsp; Grau · Nebengruppen &nbsp; Gelb · ausgelagerte Reihen</small>')}
 function shuffle(a){let b=[...a];for(let i=b.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b}
 function run(){
@@ -117,8 +122,8 @@ else if(k==='be'||k==='bor'){
 orbit(k==='be'?2:3,54,k==='be'?Math.PI/2:0).forEach(p=>circle(...p,37,'white'))
 circle(130,110,17,'#1e4942');circle(130,110,5,'black')
 }
-else if(k==='mg'){circle(130,110,66,'#cce7d8');[2,8,2].forEach((n,i)=>{let r=30+i*32;circle(130,110,r,'none');orbit(n,r,i).forEach(p=>circle(...p,5,'#175849'))});svg+='<text x="130" y="115" text-anchor="middle">+12</text>'}
-else if(k==='cl'){orbit(4,53,.4).forEach((p,i)=>circle(...p,37,i?'#67bda7':'white'));circle(130,110,20,'#1e4942');circle(130,110,5,'black')}
+else if(k==='mg'||k==='phosphor'){circle(130,110,66,'#cce7d8');[2,8,k==='mg'?2:5].forEach((n,i)=>{let r=30+i*32;circle(130,110,r,'none');orbit(n,r,i).forEach(p=>circle(...p,5,'#175849'))});svg+='<text x="130" y="115" text-anchor="middle">+'+(k==='mg'?12:15)+'</text>'}
+else if(k==='cl'||k==='oxygen'){orbit(4,53,.4).forEach((p,i)=>circle(...p,37,i>=(k==='cl'?1:2)?'#67bda7':'white'));circle(130,110,20,'#1e4942');circle(130,110,5,'black')}
 else{let p=k==='s8'?orbit(8,90,.39):[...orbit(3,100),[130,110]];p.forEach(([x,y],i)=>p.forEach(([a,b],j)=>{if(k==='p4'?j>i:j===(i+1)%8)svg+=`<path d="M${x} ${y}L${a} ${b}" stroke="#15483f" stroke-width="3"/>`}));p.forEach(([x,y])=>{circle(x,y,15,'white');svg+=`<text x="${x}" y="${y+6}" text-anchor="middle">${k==='p4'?'P':'S'}</text>`})}
 return '<svg width="260" viewBox="0 -10 260 235">'+svg+'</svg>'}
 function feedback(t,warm=true){$('msg').innerHTML='<div class="feedback '+(warm?'warm':'')+'">'+t+'</div>'}

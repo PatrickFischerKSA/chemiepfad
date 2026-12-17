@@ -44,3 +44,11 @@ Fortschritt und Wiederholungsliste werden im lokalen Browserspeicher abgelegt, s
 - style.css enthält das responsive Layout.
 
 Die Aufgaben orientieren sich an den bereitgestellten Lernzielen und den Skripten 6.3, 6.4, 7.1 und 7.2. Modellregeln gelten für die behandelten Beispiele. Frühere Kapitel und die vertiefende Berechnung von Formalladungen werden nicht systematisch geprüft.
+
+## Prüfungssimulation
+
+Die eigenständige Probeprüfung in exam.js umfasst zwölf Aufgaben zu allen 36 Lernzielen. 60 Minuten und 60 Punkte sind Übungswerte. Es gibt keine offizielle Notenskala. Jede Aufgabe zählt fünf Punkte. Für Skizzen wird Papier benötigt. Das PSE steht während der Prüfung ohne Zusatzinformationen bereit.
+
+Antworten und Markierungen werden lokal gespeichert. Der optionale Countdown läuft beim Neuladen und bei geschlossenem Tab weiter. Die Abgabe sperrt die Eingaben. Formeln, Zahlen und Zuordnungen werden automatisch korrigiert. Für offene Antworten wird jedes Kriterium mit 0 oder 1 Punkt selbst bewertet. Bis alle Kriterien bewertet sind, erscheint ein Zwischenstand. Die Lösungen können ausgedruckt werden. Ein neuer Versuch verwendet denselben Aufgabensatz.
+
+25 Punkte entfallen auf die automatische Auswertung, 35 auf das Kriterienraster. Die Simulation dient dem Selbsttraining. Aufgaben, Lösungen und Zeitmessung liegen im Browser. Es gibt keine serverseitige Prüfungsaufsicht.

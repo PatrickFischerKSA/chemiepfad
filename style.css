@@ -7,3 +7,11 @@
 summary{padding:16px 0;font-weight:bold;cursor:pointer}details{border-bottom:1px solid var(--line)}
 .goal{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;font-weight:500;gap:12px}.goal b{white-space:nowrap;color:var(--green)}
 @media(max-width:610px){.goalbar{margin:-6px 0 18px}pre{font-size:16px}.goal{font-size:14px;padding:10px 4px}}
+.goalbar{display:flex;gap:8px;flex-wrap:wrap}.goalbar .examLink{background:#17554c;color:white}.goalbar .examLink:hover{background:#09745e}.testing .logo:disabled{opacity:1}
+.examActions,.sectionHead{margin:18px 0}#clock{font-variant-numeric:tabular-nums;font-size:21px}#questions{display:grid;grid-template-columns:repeat(12,1fr);gap:5px;margin:16px 0 6px}#questions button{font-size:14px;background:#eef1ed;padding:10px 1px}#questions .filled{background:#ccedcd}#questions .current{background:#125b54;color:white}
+.examField{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:12px;border-bottom:1px solid #d8e2df;padding:11px 0}.examField small{display:inline;white-space:nowrap}.written,.written textarea{display:block;margin:18px 0}
+#result{position:sticky;top:0;background:#dff3e8;padding:14px;border-radius:14px;margin-bottom:18px;z-index:2}#result progress{width:100%;display:block;margin:8px 0}
+.marked,.own{border-radius:12px;background:#f5f6f1;padding:12px;margin:10px 0;overflow-wrap:anywhere}.own div{white-space:pre-wrap}.criterion{border:1px solid #c7dad2;margin:14px 0;padding:10px;border-radius:12px;min-width:0}.criterion label{padding:8px 16px;cursor:pointer}.criterion input{width:auto;accent-color:#087761}.solution{padding-bottom:12px}.solution pre{font-size:clamp(13px,3.6vw,20px)}
+@media(max-width:680px){#questions{grid-template-columns:repeat(6,1fr)}.examField{grid-template-columns:1fr;gap:4px}.exam .tag{font-size:10px;letter-spacing:.6px}.exam .opt{padding:8px}.goalbar button{width:100%}}
+@media print{header,.examActions{display:none}main,.exam{width:100%;border:0;padding:0}#result{position:static}.solution{break-before:page}.criterion,.marked,.feedback{break-inside:avoid}body{background:white}}
+@media(max-width:480px){#clock{font-size:15px}.exam>.row:first-child{gap:4px}.exam>.row:first-child button{font-size:13px;padding:7px}.exam .tag{letter-spacing:0}.examField small{display:block}}
