@@ -21,18 +21,37 @@ return `<svg viewBox="0 0 720 310" aria-hidden="true"><defs><linearGradient id="
 <g fill="#103f39">${trees}<path d="M0 220Q220 355 430 310Q600 280 720 200V310H0Z"/></g>
 <path fill="url(#fade)" d="M0 0H720V310H0Z"/></svg>`}
 function goTop(){window.scrollTo(0,0)}
+function regions(){
+let boxes=''
+for(let r=1;r<=7;r++)for(let c=1;c<=18;c++){
+if(r===1&&c!==1&&c!==18||r>1&&r<4&&c>2&&c<13)continue
+const semi=['2-13','3-14','4-14','4-15','5-15','5-16'].includes(r+'-'+c)
+const col=semi?'#edaa42':r===1||c>=[0,18,14,15,16,17,17,17][r]?'#8cafe5':'#60b598'
+boxes+='<rect x="'+(c-1)*20+'" y="'+(r-1)*20+'" width="18" height="18" fill="'+col+'"/>'
+}
+return '<svg viewBox="0 0 360 145" width="420">'+boxes+'<text x="3" y="15">H</text></svg><small>Grün · Metalle &nbsp; Orange · Halbmetalle &nbsp; Blau · Nichtmetalle. Grobe Orientierung, besonders bei schweren Elementen.</small>'
+}
+function goalMenu(){
+show('<h2>36 Lernziele im Überblick</h2><p>Tippe ein Ziel an, um die zugehörigen Aufgaben zu üben. Der Zähler zeigt bereits gelöste Aufgaben. Einige Aufgaben gehören zu mehreren Zielen.</p>'+goals.map((group,u)=>
+'<details '+(u===(unit===4?0:unit)?'open':'')+'><summary>'+refs[u]+' · '+modules[u]+' ('+group.length+')</summary>'+group.map(([label,...list],j)=>
+'<button class="goal" onclick="practice('+u+','+j+')"><span>'+label+'</span><b>'+list.filter(done).length+'/'+list.length+' ›</b></button>').join('')+'</details>').join(''))
+modal.scrollTop=0
+}
+function practice(u,j){
+modal.close();unit=u;queue=goals[u][j].slice(1);pos=0;mode='Lernziel '+refs[u]+' · '+(j+1);run()
+}
 function home(u=unit){
 unit=u;stats()
-let next=stages.findIndex((_,i)=>!complete(i)),n=stages.filter((_,i)=>complete(i)).length
-app.innerHTML=`<section class="hero">${hill()}<div class="tag">Chemieprüfung · 22. Dezember 2026</div><h1>Vom Atom<br>zum Molekül</h1><button class="primary" onclick="start(${next<0?16:next})">${next<0?'Prüfungscheck wiederholen':state.done.length?'Weiter mit Etappe '+(next+1):'Erste Etappe starten'} &nbsp; →</button></section>
-<div class="bar"><b>${n} / 20 Etappen</b><progress max="60" value="${state.done.length}"></progress><span>${state.done.length} / 60 Aufgaben</span></div>
-<div class="grid"><aside class="tabs">${modules.map((m,i)=>`<button class="${i===u?'active':''}" onclick="home(${i})"><span class="badge" style="--bg:${colors[i]}">${icons[i]}</span>${m}<span class="spacer"></span><small>${[0,1,2,3].filter(j=>complete(4*i+j)).length}/4</small></button>`).join('')}</aside>
+let next=route.find(i=>!complete(i))??-1,n=stages.filter((_,i)=>complete(i)).length
+app.innerHTML=`<section class="hero">${hill()}<div class="tag">Chemieprüfung · 22. Dezember 2026</div><h1>Vom Atom<br>zum Molekül</h1><button class="primary" onclick="start(${next<0?16:next})">${next<0?'Prüfungscheck wiederholen':state.done.length?'Weiter mit Etappe '+(numberOf(next)):'Erste Etappe starten'} &nbsp; →</button></section>
+<div class="bar"><b>${n} / ${route.length} Etappen</b><progress max="${route.length*3}" value="${state.done.length}"></progress><span>${state.done.length} / ${route.length*3} Aufgaben</span></div>
+<div class="goalbar"><button onclick="goalMenu()">Alle 36 Lernziele ansehen und üben →</button></div><div class="grid"><aside class="tabs">${modules.map((m,i)=>`<button class="${i===u?'active':''}" onclick="home(${i})"><span class="badge" style="--bg:${colors[i]}">${icons[i]}</span>${m}<span class="spacer"></span><small>${chapters[i].filter(complete).length}/${chapters[i].length}</small></button>`).join('')}</aside>
 <section><div class="tag">${u===4?'Transfer':'Kapitel '+refs[u]} · ${['Orientieren','Modellieren','Unterscheiden','Konstruieren','Kombinieren'][u]}</div><h2>${modules[u]}</h2>
-${stages.map((s,i)=>Math.floor(i/4)!==u?'':`<button class="step" onclick="start(${i})"><span class="badge" style="--bg:${colors[u]}">${complete(i)?'✓':String(i+1).padStart(2,0)}</span><span>${s.name}<small>${s.tasks.map(t=>t.type).join(' · ')}</small></span><span class="spacer"></span><small>${ids(i).filter(done).length}/3</small><span class="arrow">›</span></button>`).join('')}</section></div>
+${chapters[u].map(i=>`<button class="step" onclick="start(${i})"><span class="badge" style="--bg:${colors[u]}">${complete(i)?'✓':String(numberOf(i)).padStart(2,0)}</span><span>${stages[i].name}<small>${stages[i].tasks.map(t=>t.type).join(' · ')}</small></span><span class="spacer"></span><small>${ids(i).filter(done).length}/3</small><span class="arrow">›</span></button>`).join('')}</section></div>
 <p class="note">Jede Etappe hat drei Aufgaben. Dein Fortschritt bleibt in diesem Browser.</p>`
 document.querySelector('.tabs').scrollLeft=Math.max(0,document.querySelector('.active').offsetLeft-28)
 goTop()}
-function start(i){unit=Math.floor(i/4);queue=complete(i)?ids(i):ids(i).filter(id=>!done(id));pos=0;mode='';run()}
+function start(i){unit=chapterOf(i);queue=complete(i)?ids(i):ids(i).filter(id=>!done(id));pos=0;mode='';run()}
 function review(){if(!state.again.length){show('<h2>Alles im grünen Bereich</h2>Nach einem Fehlversuch oder einer unsicheren Selbsteinschätzung landet die Aufgabe hier. Löse sie nochmals ohne Hilfe, um sie abzuhaken.');return}
 queue=[...state.again];pos=0;mode='Wiederholen';run()}
 function show(html){modal.innerHTML='<div class="row"><div class="spacer"></div><button onclick="modal.close()">Schliessen ×</button></div>'+html;modal.showModal()}
@@ -47,13 +66,14 @@ show('<h2>Periodensystem</h2><p id="info">'+(select?q.q:'Tippe ein Element für 
 function shuffle(a){let b=[...a];for(let i=b.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b}
 function run(){
 index=queue[pos];let i=Math.floor(index/3),s=stages[i];q=s.tasks[index%3];failed=false;answer=null
-app.innerHTML=`<section class="panel"><div class="bar"><button onclick="home()">← Übersicht</button><progress max="${queue.length}" value="${pos+1}"></progress>${pos+1} / ${queue.length}</div><div class="tag">${mode||'Etappe '+(i+1)} · ${q.type}</div><small>${s.name} · ${i<16?'Skript '+refs[Math.floor(i/4)]+' · S. ':'Kap. '}${s.page}</small><h2>${q.q}</h2><div id="work" class="stack"></div><div id="msg" role="status"></div><div id="actions" class="row"><button class="primary" onclick="check()">${['Erklärung','Skizze'].includes(q.type)?'Mit Lösung vergleichen':'Prüfen'}</button><button onclick="hint()">Tipp</button><button onclick="reveal()">Auflösen</button></div></section>`
+app.innerHTML=`<section class="panel"><div class="bar"><button onclick="home()">← Übersicht</button><progress max="${queue.length}" value="${pos+1}"></progress>${pos+1} / ${queue.length}</div><div class="tag">${mode||'Etappe '+numberOf(i)} · ${q.type}</div><small>${s.name} · ${chapterOf(i)<4?'Skript '+refs[chapterOf(i)]+' · S. ':'Kap. '}${s.page}</small><h2>${q.q}</h2><div id="work" class="stack"></div><div id="msg" role="status"></div><div id="actions" class="row"><button class="primary" onclick="check()">${['Erklärung','Skizze'].includes(q.type)?'Mit Lösung vergleichen':'Prüfen'}</button><button onclick="hint()">Tipp</button><button onclick="reveal()">Auflösen</button></div></section>`
 let w=$('work'),a=q.a
 switch(q.type){
 case 'Erklärung':case 'Skizze':
 if(q.extra==='text'){w.innerHTML='<textarea rows="5" placeholder="Deine Erklärung …" aria-label="Deine Erklärung"></textarea>';break}
 w.innerHTML='<canvas width="1200" height="570" aria-label="Zeichenfläche"></canvas><div><button onclick="undo()">↶ Zurück</button><button onclick="clearPad()">Neu zeichnen</button><small>Oder auf Papier zeichnen und anschliessend vergleichen.</small></div>';pad();break
 case 'Elementsuche':w.innerHTML='<button class="opt" onclick="table(true)">Im PSE auswählen →</button><h2 id="element"></h2>';break
+case 'Formeleingabe':w.innerHTML='<input aria-label="Summenformel" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Formel eingeben"><small>Normale und tiefgestellte Ziffern sind möglich. Achte auf Gross- und Kleinschreibung.</small>';break
 case 'Zahlenrätsel':w.innerHTML='<input aria-label="Zahl" type="number" inputmode="numeric" placeholder="Deine Zahl">';break
 case 'Zuordnung':let choices=shuffle(a.map(t=>t.split('|')[1]));w.innerHTML=a.map(t=>'<label class="pair">'+t.split('|')[0]+'<select><option value="">Wähle …</option>'+choices.map(c=>'<option>'+c+'</option>').join('')+'</select></label>').join('');break
 case 'Kugelwolken':case 'Bindungsbau':answer=Array(q.type==='Kugelwolken'?4:a.length).fill(0);builder();break
@@ -83,10 +103,21 @@ c.onpointermove=e=>{if(down){ctx.lineTo(...point(e));ctx.stroke()}}
 c.onlostpointercapture=c.onpointerup=()=>down=false}
 function diagram(k){
 let forms={s:'  ━\n• S •\n  ━',cl2:' ━  ━ \n│Cl–Cl│\n ━  ━ ',ch4:'  H\n  │\nH–C–H\n  │\n  H',ch2o:'  H ━\n  │  \nH–C=O\n    ━',eth:'H   H\n│   │\nC = C\n│   │\nH   H'}
+if(k==='symbols')return '<pre>                      ━  \nLi•    •Be•    He│   │Kr│\n                      ━  </pre>'
+if(k==='regions')return regions()
 if(forms[k])return '<pre>'+forms[k].split('\n').map(l=>l.padEnd(Math.max(...forms[k].split('\n').map(t=>t.length)))).join('\n')+'</pre>'
 if(k==='text')return ''
 let svg='',circle=(x,y,r,f)=>svg+=`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" stroke="#175849" stroke-width="2"/>`,orbit=(n,r,off=0)=>Array.from({length:n},(_,i)=>[130+r*Math.sin(i*2*Math.PI/n+off),110-r*Math.cos(i*2*Math.PI/n+off)])
-if(k==='mg'){circle(130,110,66,'#cce7d8');[2,8,2].forEach((n,i)=>{let r=30+i*32;circle(130,110,r,'none');orbit(n,r,i).forEach(p=>circle(...p,5,'#175849'))});svg+='<text x="130" y="115" text-anchor="middle">+12</text>'}
+if(k==='kalium'){
+circle(130,110,78,'#cce7d8')
+;[2,8,8,1].forEach((n,i)=>{const r=27+i*23;circle(130,110,r,'none');orbit(n,r,i*.4).forEach(p=>circle(...p,4,'#175849'))})
+svg+='<text x="130" y="115" text-anchor="middle">+19</text>'
+}
+else if(k==='be'||k==='bor'){
+orbit(k==='be'?2:3,54,k==='be'?Math.PI/2:0).forEach(p=>circle(...p,37,'white'))
+circle(130,110,17,'#1e4942');circle(130,110,5,'black')
+}
+else if(k==='mg'){circle(130,110,66,'#cce7d8');[2,8,2].forEach((n,i)=>{let r=30+i*32;circle(130,110,r,'none');orbit(n,r,i).forEach(p=>circle(...p,5,'#175849'))});svg+='<text x="130" y="115" text-anchor="middle">+12</text>'}
 else if(k==='cl'){orbit(4,53,.4).forEach((p,i)=>circle(...p,37,i?'#67bda7':'white'));circle(130,110,20,'#1e4942');circle(130,110,5,'black')}
 else{let p=k==='s8'?orbit(8,90,.39):[...orbit(3,100),[130,110]];p.forEach(([x,y],i)=>p.forEach(([a,b],j)=>{if(k==='p4'?j>i:j===(i+1)%8)svg+=`<path d="M${x} ${y}L${a} ${b}" stroke="#15483f" stroke-width="3"/>`}));p.forEach(([x,y])=>{circle(x,y,15,'white');svg+=`<text x="${x}" y="${y+6}" text-anchor="middle">${k==='p4'?'P':'S'}</text>`})}
 return '<svg width="260" viewBox="0 -10 260 235">'+svg+'</svg>'}
@@ -98,9 +129,13 @@ let a=q.a,ok=false,missing=false
 switch(q.type){
 case 'Erklärung':case 'Skizze':return reveal(true)
 case 'Elementsuche':missing=!answer;ok=answer===a;break
+case 'Formeleingabe':{
+const raw=document.querySelector('input').value.trim()
+missing=!raw
+ok=raw.replace(/[₀-₉]/g,c=>'₀₁₂₃₄₅₆₇₈₉'.indexOf(c))===a;break}
 case 'Zahlenrätsel':let v=document.querySelector('input').value;missing=!v;ok=Number(v)===a;break
 case 'Zuordnung':let inputs=[...document.querySelectorAll('select')];missing=inputs.some(x=>!x.value);ok=inputs.every((x,i)=>x.value===a[i].split('|')[1]);if(!missing)inputs.forEach((x,i)=>x.style.borderColor=x.value===a[i].split('|')[1]?'#098362':'#c87125');break
-case 'Kugelwolken':ok=answer.every(Boolean)&&answer.reduce((s,n)=>s+n)===a;break
+case 'Kugelwolken':ok=answer.filter(Boolean).length===Math.min(4,a)&&answer.reduce((s,n)=>s+n)===a;break
 case 'Mehrfachwahl':missing=!answer.length;ok=a.length===answer.length&&answer.every(t=>a.includes(t));break
 case 'Auswahl':missing=!answer.length;ok=answer[0]===a[0];break
 default:missing=answer.length<a.length||answer.includes(0);ok=answer.join('|')===a.join('|')
@@ -110,7 +145,7 @@ if(ok)return finish(true)
 mark();feedback('<b>Noch ein Versuch.</b> '+q.h)}
 function reveal(self=false){
 if(!self)mark()
-let a=q.a,sol=q.type==='Auswahl'?a[0]:q.type==='Bindungsbau'?q.extra.map((x,i)=>x+(['','–','=','≡'][a[i]]||'')).join(''):q.type==='Kugelwolken'?(a-4)+' doppelt, '+(8-a)+' einfach besetzt':Array.isArray(a)?a.map(x=>x.replace('|',' → ')).join(q.type==='Reihenfolge'?' → ':'<br>'):a
+let a=q.a,sol=q.type==='Auswahl'?a[0]:q.type==='Bindungsbau'?q.extra.map((x,i)=>x+(['','–','=','≡'][a[i]]||'')).join(''):q.type==='Kugelwolken'?Math.max(0,a-4)+' doppelt, '+Math.min(a,8-a)+' einfach besetzt':Array.isArray(a)?a.map(x=>x.replace('|',' → ')).join(q.type==='Reihenfolge'?' → ':'<br>'):a
 $('work').inert=true
 feedback('<b>'+sol+'</b>'+(q.type==='Skizze'?diagram(q.extra):'')+'<p>'+q.e+'</p>',false)
 $('actions').innerHTML=self?'<button class="primary" onclick="finish(true)">Stimmt überein</button><button onclick="finish(false)">Noch unsicher</button>':'<button class="primary" onclick="finish(false)">Für später merken →</button>'}
@@ -124,5 +159,5 @@ $('actions').innerHTML='<button class="primary" onclick="advance()">'+(pos+1<que
 function advance(){
 if(++pos<queue.length)return run()
 let i=Math.floor(index/3),left=queue.filter(id=>state.again.includes(id)).length
-app.innerHTML=`<section class="panel"><div class="tag">${mode||'Etappe '+(i+1)}</div><h2>${left?'Runde beendet':i===19&&!mode?'Gipfel erreicht!':'Alles sicher gelöst!'}</h2><p>${queue.length-left} von ${queue.length} Aufgaben ohne Hilfe gelöst. ${left?left+' zur Wiederholung vorgemerkt.':'Stark gemacht.'}</p><div class="bar"><progress value="${state.done.length}" max="60"></progress>${state.done.length} / 60</div><div class="row">${!mode&&i<19?'<button class="primary" onclick="start('+(i+1)+')">Etappe '+(i+2)+' starten →</button>':''}${state.again.length?'<button onclick="review()">Wiederholen</button>':''}<button onclick="home()">Übersicht</button></div></section>`;goTop()}
+app.innerHTML=`<section class="panel"><div class="tag">${mode||'Etappe '+numberOf(i)}</div><h2>${left?'Runde beendet':i===19&&!mode?'Gipfel erreicht!':'Alles sicher gelöst!'}</h2><p>${queue.length-left} von ${queue.length} Aufgaben ohne Hilfe gelöst. ${left?left+' zur Wiederholung vorgemerkt.':'Stark gemacht.'}</p><div class="bar"><progress value="${state.done.length}" max="${route.length*3}"></progress>${state.done.length} / ${route.length*3}</div><div class="row">${!mode&&numberOf(i)<route.length?'<button class="primary" onclick="start('+route[numberOf(i)]+')">Etappe '+(numberOf(i)+1)+' starten →</button>':''}${state.again.length?'<button onclick="review()">Wiederholen</button>':''} ${mode.startsWith('Lernziel')?'<button onclick="goalMenu()">Weitere Lernziele</button>':''}<button onclick="home()">Übersicht</button></div></section>`;goTop()}
 home()

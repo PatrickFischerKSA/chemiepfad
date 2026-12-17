@@ -3,3 +3,7 @@
 @media(max-width:610px){nav{gap:2px;height:62px}nav button{padding:9px;font-size:12px}.logo{font-size:17px;gap:6px}.logo svg{width:27px}main{padding-top:16px}.hero{padding:24px 20px 116px}.hero svg{height:195px;right:-34px;bottom:-30px}.hero .tag{font-size:10px}.bar{font-size:12px;gap:7px;margin-bottom:20px}h2{font-size:22px}.step{gap:9px;font-size:15px}.step small{font-size:12px}.center{gap:6px}.center button{min-width:36px;padding:6px}.panel{padding:16px}.row{gap:6px}}
 @media(max-width:610px){.hero{padding-bottom:160px}.hero svg{bottom:-16px;right:-25px;mask-image:linear-gradient(transparent,#000 26%)}.hero h1{margin-bottom:16px}.hero button.primary{font-size:14px}.tabs button{font-size:14px;gap:7px}}
 @media(max-width:365px){.logo{font-size:15px}.logo svg{width:21px}nav button{padding:6px}.step .arrow{display:none}}
+.goalbar{margin:-18px 0 24px}.goalbar button{background:#e0efe5;color:#095e4d;font-size:14px}
+summary{padding:16px 0;font-weight:bold;cursor:pointer}details{border-bottom:1px solid var(--line)}
+.goal{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;font-weight:500;gap:12px}.goal b{white-space:nowrap;color:var(--green)}
+@media(max-width:610px){.goalbar{margin:-6px 0 18px}pre{font-size:16px}.goal{font-size:14px;padding:10px 4px}}

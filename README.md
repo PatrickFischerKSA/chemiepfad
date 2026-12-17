@@ -1,6 +1,6 @@
 # Chemiepfad – Vom Atom zum Molekül
 
-Interaktives Selbsttraining zur Chemieprüfung HS26 am 22.12.2026. Die 20 Etappen enthalten je drei Aufgaben. Alle Kapitel sind frei anwählbar.
+Interaktives Selbsttraining zur Chemieprüfung HS26 am 22.12.2026. Die 30 Etappen enthalten je drei Aufgaben. Alle Kapitel sind frei anwählbar. Die Lernzielübersicht verknüpft alle 36 Punkte des Lernzielblatts mit passenden Übungen. Der Fortschritt zählt bearbeitete und gelöste Aufgaben, keine unabhängige Kompetenzmessung.
 
 ## Starten
 
@@ -26,11 +26,11 @@ Anschliessend Pages wie oben aktivieren. Die veröffentlichten Dateien enthalten
 
 | Etappen | Schwerpunkt |
 | --- | --- |
-| 1–4 | 6.3 · Schalen, Rumpfladung, PSE, Trends |
-| 5–8 | 6.4 · Experimente, Orbitale, Kugelwolken, Lewis |
-| 9–12 | 7.1 · Stoffklassen, Bindungsarten, Gitter |
-| 13–16 | 7.2 · Elektronenpaare, Formeln, Mehrfachbindungen, S₈ und P₄ |
-| 17–20 | Gemischte Fälle, Fehleranalyse und Strukturformeln |
+| 1–7 | 6.3 · Schalen, Rumpfladung, PSE, Trends |
+| 8–14 | 6.4 · Experimente, Orbitale, Kugelwolken, Lewis |
+| 15–19 | 7.1 · Stoffklassen, Bindungsarten, Gitter |
+| 20–26 | 7.2 · Elektronenpaare, Formeln, Mehrfachbindungen, S₈ und P₄ |
+| 27–30 | Gemischte Fälle, Fehleranalyse und Strukturformeln |
 
 Für eine kurze Lerneinheit eine Etappe bearbeiten. Danach unter Wiederholen die unsicheren Aufgaben erneut versuchen. Für den Prüfungscheck zunächst ohne Tipps arbeiten. Das PSE ist jederzeit verfügbar.
 
